@@ -1,13 +1,18 @@
 <?php
 
 use App\Http\Controllers\Api\ReservationController;
+use App\Http\Controllers\AuthController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-
+//Nyilvános végpontok (nem igényelnek hitelesítést)
 Route::get('/hello', function (Request $request) {
     return response()->json(['message'=>'Hello API']);
 });
+Route::post('/register',[AuthController::class,'register']);
+Route::post('/login',[AuthController::class,'login']);
 
+//Authentikáltált végpontok (igényelnek hitelesítést)
+Route::post('/logout',[AuthController::class,'logout'])->middleware('auth:sanctum');
 Route::get('/reservations',[ReservationController::class, 'index']); // összes foglalás
 Route::get('/reservations/{id}',[ReservationController::class, 'show']); // egy foglalás
 Route::post('/reservations',[ReservationController::class, 'store']); // egy foglalás rögzítése
