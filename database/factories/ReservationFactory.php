@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
+use App\Models\User;
 
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Reservation>
@@ -17,11 +18,12 @@ class ReservationFactory extends Factory
     public function definition(): array
     {
         return [
-        'name' => $this->faker->name(),
-        'email' => $this->faker->unique()->safeEmail(),
-        'reservation_time' => $this->faker->dateTimeBetween('+1 days', '+1 month'),
-        'guests' => $this->faker->NumberBetween(1,10),
-        'note'=>$this->faker->sentence()
-    ];
+            'user_id' => User::inRandomOrder()->first()->id ?? User::factory()->create()->id,
+            'name' => $this->faker->name(),
+            'email' => $this->faker->unique()->safeEmail(),
+            'reservation_time' => $this->faker->dateTimeBetween('+1 days', '+1 month'),
+            'guests' => $this->faker->numberBetween(1, 10),
+            'note' => $this->faker->sentence(),
+        ];
     }
 }

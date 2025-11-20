@@ -8,13 +8,26 @@ use App\Models\Reservation;
 
 class ReservationController extends Controller
 {
-    public function index(){
-        $reservations = Reservation::all();
+    public function index(Request $request){
+        $user = $request->user();
+        if ($user->is_admin) {
+            $reservations = Reservation::all();
+            
+        }
+        else {
+            $reservations= Reservation::where('user_id', $user->id)->get();
+        }   
         return response()->json($reservations, 200);
     }
 
-    public function show($id){
+    public function show(Request $request, $id){
+        $user = $request->user();
+        
         $reservation = Reservation::findOrFail($id);
+        if (!$user->is_admin && $reservation->user_id !== $user->id) {
+            return response()->json(['message' => 'Nincs jogosultságod megtekinteni ezt a foglalást!'], 403);
+        }
+
         if ($reservation){
             return response()->json($reservation, 200);
         }
@@ -23,22 +36,36 @@ class ReservationController extends Controller
 
     public function store(Request $request){
         $validated = $request->validate([
-            'name' => 'required|string',
-            'email' => 'required|email',
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
             'reservation_time' => 'required|date',
             'guests' => 'required|integer|min:1',
             'note' => 'nullable|string',
         ]);
-        $reservation = Reservation::create($validated);
+        
+        $reservation = Reservation::create([
+            'user_id' => $request->user()->id,
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'reservation_time' => $validated['reservation_time'],
+            'guests' => $validated['guests'],
+            'note' => $validated['note'] ?? null,
+        ]);
+        
         return response()->json($reservation, 201);
     }
 
     public function update(Request $request, $id){
+        $user = $request->user();
         $reservation = Reservation::findOrFail($id);
+
+        if (!$user->is_admin && $reservation->user_id !== $user->id) {
+            return response()->json(['message' => 'Nincs jogosultságod módosítani ezt a foglalást!'], 403);
+        }
         
         $validated = $request->validate([
-            'name' => 'sometimes|required|string',
-            'email' => 'sometimes|required|email',
+            'name' => 'sometimes|required|string|max:255',
+            'email' => 'sometimes|required|email|max:255',
             'reservation_time' => 'sometimes|required|date',
             'guests' => 'sometimes|required|integer|min:1',
             'note' => 'nullable|string',
@@ -48,16 +75,21 @@ class ReservationController extends Controller
         return response()->json($reservation, 200);
     }
 
-    public function destroy($id){
+    public function destroy(Request $request, $id){
+        $user = $request->user();
         $reservation = Reservation::findOrFail($id);
 
+      
+        if (!$user->is_admin && $reservation->user_id !== $user->id) {
+            return response()->json(['message' => 'Nincs jogosultságod törölni ezt a foglalást!'], 403);
+        }
+        
         if ($reservation){
             $reservation->delete();
             return response()->json(['message'=>'Foglalás törölve.'],200);
         }
         
         return response()->json(['message'=>'Hiba! A foglalás nem található!'], 404);
-
     }
 
 

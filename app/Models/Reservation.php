@@ -9,10 +9,16 @@ class Reservation extends Model
 {
     use HasFactory;
     protected $fillable = [
+        'user_id',
         'name',
         'email',
         'reservation_time',
         'guests',
         'note',
     ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }

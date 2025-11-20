@@ -13,14 +13,25 @@ class ReservationSeeder extends Seeder
      */
     public function run(): void
     {
+        // Ellenőrizzük, hogy van-e User az adatbázisban
+        $user = \App\Models\User::first();
+        
+        if (!$user) {
+            // Ha nincs user, hozzunk létre egyet
+            $user = \App\Models\User::factory()->create();
+        }
+
+        // Kézi seed példa
         Reservation::create([
-            'name'=>'mozso15',
-            'email'=>'mozso15@moriczref.hu',
-            'reservation_time'=>'2025-12-01 08:48:00',
-            'guests'=>4,
-            'note'=>'Szülinapi vacsi'
+            'user_id' => $user->id,
+            'name' => 'Kiss János',
+            'email' => 'kiss.janos@example.com',
+            'reservation_time' => '2025-12-01 18:30:00',
+            'guests' => 4,
+            'note' => 'Születésnapi vacsora, ablak melletti asztal kérem'
         ]);
 
-        //Reservation::factory()->count(10)->create();
+        // További 9 random foglalás a factory-val
+        Reservation::factory()->count(9)->create();
     }
 }
